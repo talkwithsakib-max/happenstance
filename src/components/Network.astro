@@ -2,15 +2,13 @@
 import SectionHeading from './SectionHeading.astro';
 import NetworkConnect from './NetworkConnect.astro';
 import NetworkVisuals from './NetworkVisuals.astro';
-import { Image } from 'astro:assets';
 import grain from '../assets/hero/grain.png';
-import backdrop from '../assets/network/backdrop.png';
 
 const steps = [
   {
     title: 'Connect your accounts',
-    stat: '5',
-    statLabel: 'Accounts connected',
+    stat: '181,340',
+    statLabel: 'People you can search, from 5 connected accounts',
     long: 'Gmail, Calendar, LinkedIn, X, and more. Happenstance reads who you’ve emailed, met and followed, so nobody you know gets left out.',
     alt: 'Gmail, Calendar, X, LinkedIn and Outlook connect to your profile, adding thousands of people',
   },
@@ -47,47 +45,42 @@ const steps = [
   </SectionHeading>
 
   <div class="showcase" data-showcase data-interval="6000">
-    {/* Left column: the active step with its controls on top, its headline figure at the bottom. */}
-    <div class="copy">
+    <div class="copy" data-sr>
       <div class="top">
         <ol class="steps">
           {
             steps.map((step, i) => (
               <li class:list={['step', { 'is-active': i === 0 }]} data-step={i}>
-                <p class="count" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
-                </p>
-                <h3 class="title">{step.title}</h3>
-                <p class="desc">{step.long}</p>
+                <span class:list={['rail', 'head', { 'is-active': i === 0 }]} aria-hidden="true">
+                  <span class="fill" />
+                </span>
+                <button
+                  class="step-body"
+                  type="button"
+                  data-goto={i}
+                  aria-current={i === 0 ? 'step' : undefined}
+                  aria-label={`Step ${i + 1}: ${step.title}`}
+                >
+                  <span class="title-line">
+                    <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="title">{step.title}</span>
+                  </span>
+                  <span class="desc-wrap">
+                    <span class="desc">{step.long}</span>
+                  </span>
+                </button>
               </li>
             ))
           }
         </ol>
 
-        <div class="controls">
-          <div class="progress" role="group" aria-label="Steps">
-            {
-              steps.map((step, i) => (
-                <button
-                  class:list={['head', { 'is-active': i === 0 }]}
-                  type="button"
-                  data-goto={i}
-                  aria-label={`Step ${i + 1}: ${step.title}`}
-                  aria-current={i === 0 ? 'step' : undefined}
-                >
-                  <span class="fill" />
-                </button>
-              ))
-            }
-          </div>
-          <button class="pause" type="button" data-pause aria-label="Pause autoplay" aria-pressed="false">
-            <span class="icon-pause" aria-hidden="true">
-              <i />
-              <i />
-            </span>
-            <span class="icon-play" aria-hidden="true" />
-          </button>
-        </div>
+        <button class="pause" type="button" data-pause aria-label="Pause autoplay" aria-pressed="false">
+          <span class="icon-pause" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+          <span class="icon-play" aria-hidden="true" />
+        </button>
       </div>
 
       <div class="stats">
@@ -102,21 +95,18 @@ const steps = [
       </div>
     </div>
 
-    {/* Same recipe as the Job seekers cards: a painted tile with grain and a sheen, and the
-        visual on a clean white panel (two glass sheets tucked behind it) so it stays readable. */}
-    <div class="tile">
+    {/* Figma "Visual Tile": sage gradient with paper grain and a soft-light stripe sheen, two
+        glass sheets behind a white panel that holds the live step visuals. */}
+    <div class="tile" data-sr style="--reveal-i:1">
       <div class="backdrop" aria-hidden="true">
-        <Image src={backdrop} alt="" widths={[700, 1024]} sizes="(max-width: 1100px) 100vw, 660px" loading="lazy" />
-        <div class="grain" style={`background-image:url(${grain.src});background-size:128px 128px;opacity:.35`}></div>
+        <div class="grain" style={`background-image:url(${grain.src})`}></div>
         <div class="sheen"></div>
       </div>
-      <div class="panel-wrap">
-        <span class="glass glass-back" aria-hidden="true"></span>
-        <span class="glass glass-mid" aria-hidden="true"></span>
-        <div class="panel visual">
-          <NetworkConnect label={steps[0].alt} active />
-          <NetworkVisuals labels={steps.slice(1).map((s) => s.alt)} />
-        </div>
+      <span class="glass glass-back" aria-hidden="true"></span>
+      <span class="glass glass-mid" aria-hidden="true"></span>
+      <div class="panel visual">
+        <NetworkConnect label={steps[0].alt} active />
+        <NetworkVisuals labels={steps.slice(1).map((s) => s.alt)} />
       </div>
     </div>
   </div>
@@ -167,10 +157,10 @@ const steps = [
       steps.forEach((step, i) => step.classList.toggle('is-active', i === current));
       frames.forEach((frame, i) => frame.classList.toggle('is-active', i === current));
       stats.forEach((stat, i) => stat.classList.toggle('is-active', i === current));
-      heads.forEach((head, i) => {
-        head.classList.toggle('is-active', i === current);
-        if (i === current) head.setAttribute('aria-current', 'step');
-        else head.removeAttribute('aria-current');
+      heads.forEach((head, i) => head.classList.toggle('is-active', i === current));
+      root.querySelectorAll<HTMLElement>('[data-goto]').forEach((btn, i) => {
+        if (i === current) btn.setAttribute('aria-current', 'step');
+        else btn.removeAttribute('aria-current');
       });
       restartFill();
       syncPlayers();
@@ -183,8 +173,10 @@ const steps = [
       pauseBtn.setAttribute('aria-label', paused ? 'Resume autoplay' : 'Pause autoplay');
     };
 
-    heads.forEach((head, i) => {
-      head.addEventListener('click', () => go(i));
+    root.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => go(Number(btn.dataset.goto)));
+    });
+    heads.forEach((head) => {
       head.querySelector('.fill')!.addEventListener('animationend', () => {
         if (!paused) go(current + 1);
       });
@@ -207,63 +199,22 @@ const steps = [
   .network {
     display: flex;
     flex-direction: column;
-    gap: 56px;
-    padding-block: var(--section-y);
+    gap: 64px;
+    padding-block: 128px;
   }
 
-  /* Open layout: copy straight on the page on the left, one painted tile on the right. */
   .showcase {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 720px;
-    gap: 64px;
+    grid-template-columns: 448px 720px;
+    justify-content: space-between;
+    height: 560px;
   }
 
-  .tile {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 560px;
-    padding: 36px 60px;
-    overflow: hidden;
-    border-radius: var(--r-xl);
-    box-shadow: var(--shadow-card);
-    isolation: isolate;
-  }
-
-  .backdrop,
-  .backdrop img,
-  .sheen {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .backdrop {
-    z-index: -1;
-  }
-
-  .backdrop img {
-    object-fit: cover;
-  }
-
-  .sheen {
-    mix-blend-mode: soft-light;
-    background: repeating-linear-gradient(
-      121.68deg,
-      rgba(255, 255, 255, 0) 0,
-      rgba(255, 255, 255, 0.35) 13.8px,
-      rgba(255, 255, 255, 0) 32px,
-      rgba(255, 255, 255, 0) 53.6px
-    );
-  }
-
-  /* Copy */
+  /* ---- Copy ---- */
   .copy {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 40px;
     padding: 8px 0 4px 28px;
   }
 
@@ -271,24 +222,148 @@ const steps = [
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 28px;
+    gap: 32px;
   }
 
-  /* All steps share one cell, so the column keeps its height as they change. */
-  .steps,
-  .stats {
-    display: grid;
+  .steps {
+    display: flex;
+    flex-direction: column;
     width: 100%;
   }
 
-  .step,
-  .stat {
-    grid-area: 1 / 1;
-    visibility: hidden;
-    opacity: 0;
+  .step {
+    display: flex;
+    gap: 20px;
   }
 
-  .step.is-active,
+  .rail {
+    position: relative;
+    flex: 0 0 2px;
+    overflow: hidden;
+    border-radius: 1px;
+    background: var(--divider);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0;
+    border-radius: 1px;
+    background: var(--green-600);
+  }
+
+  .rail.is-active .fill {
+    animation: fill var(--step-duration, 6s) linear forwards;
+  }
+
+  .is-paused .rail.is-active .fill,
+  .is-offscreen .rail.is-active .fill {
+    animation-play-state: paused;
+  }
+
+  @keyframes fill {
+    to {
+      height: 100%;
+    }
+  }
+
+  .step-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    padding: 12px 0;
+    text-align: left;
+    transition: padding 0.4s var(--ease);
+  }
+
+  .step.is-active .step-body {
+    gap: 8px;
+    padding: 16px 0 20px;
+    cursor: default;
+  }
+
+  .title-line {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--text-faint);
+    transition: color var(--dur) var(--ease);
+  }
+
+  .step:not(.is-active) .step-body:hover .title-line {
+    color: var(--text-body);
+  }
+
+  .num {
+    flex: 0 0 24px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    letter-spacing: -0.12px;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    transition: font-size 0.4s var(--ease), line-height 0.4s var(--ease), letter-spacing 0.4s var(--ease);
+  }
+
+  .step.is-active .num {
+    color: var(--green-600);
+  }
+
+  .step.is-active .title {
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.48px;
+    color: var(--text-primary);
+  }
+
+  /* The description opens under the active title. */
+  .desc-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-left: 36px;
+    transition: grid-template-rows 0.45s var(--ease);
+  }
+
+  .step.is-active .desc-wrap {
+    grid-template-rows: 1fr;
+  }
+
+  .desc {
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.16px;
+    color: var(--text-body);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .step.is-active .desc {
+    opacity: 1;
+    transition-delay: 0.12s;
+  }
+
+  .stats {
+    display: grid;
+  }
+
+  .stat {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    visibility: hidden;
+    opacity: 0;
+    white-space: nowrap;
+  }
+
   .stat.is-active {
     visibility: visible;
     opacity: 1;
@@ -298,119 +373,24 @@ const steps = [
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
-  }
-
-  .step {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .count {
-    font-size: 13px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-faint);
-  }
-
-  .title {
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.7px;
-    color: var(--text-primary);
-  }
-
-  .desc {
-    max-width: 400px;
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--text-body);
-  }
-
-  .stat {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
   }
 
   .stat-value {
     font-size: 72px;
     font-weight: 500;
-    line-height: 1;
-    letter-spacing: -3px;
+    line-height: 87px;
+    letter-spacing: -2.16px;
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
   }
 
   .stat-label {
-    font-size: 15px;
+    font-size: 16px;
+    line-height: 19px;
+    letter-spacing: -0.16px;
     color: var(--text-body);
-  }
-
-  /* Progress + pause */
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .progress {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    height: 36px;
-    padding-inline: 16px;
-    border-radius: var(--r-pill);
-    background: var(--divider);
-  }
-
-  .head {
-    position: relative;
-    width: 5px;
-    height: 5px;
-    overflow: hidden;
-    border-radius: 3px;
-    background: var(--text-primary);
-    transition: width 300ms var(--ease), background-color var(--dur) var(--ease);
-  }
-
-  /* A larger hit area than the dot itself. */
-  .head::after {
-    content: '';
-    position: absolute;
-    inset: -12px -4px;
-  }
-
-  .head.is-active {
-    width: 48px;
-    height: 4px;
-    background: #c3c7cf;
-  }
-
-  .fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0;
-    border-radius: 3px;
-    background: var(--text-primary);
-  }
-
-  .head.is-active .fill {
-    animation: fill var(--step-duration, 6s) linear forwards;
-  }
-
-  .is-paused .head.is-active .fill,
-  .is-offscreen .head.is-active .fill {
-    animation-play-state: paused;
-  }
-
-  @keyframes fill {
-    to {
-      width: 100%;
-    }
   }
 
   .pause {
@@ -420,11 +400,15 @@ const steps = [
     height: 36px;
     border-radius: 50%;
     background: var(--divider);
-    transition: background-color var(--dur) var(--ease);
+    transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
   }
 
   .pause:hover {
     background: #d5d8de;
+  }
+
+  .pause:active {
+    transform: scale(0.95);
   }
 
   .icon-pause {
@@ -456,38 +440,71 @@ const steps = [
     display: block;
   }
 
-  /* Visual panel */
-  .panel-wrap {
+  /* ---- Visual tile ---- */
+  .tile {
     position: relative;
-    width: 100%;
-    padding-top: 20px;
+    height: 560px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(#f3f5f1, #eaeee8);
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
+  }
+
+  .backdrop,
+  .sheen,
+  .grain {
+    position: absolute;
+    inset: 0;
+  }
+
+  .grain {
+    opacity: 0.25;
+    background-size: 50px 50px;
+    mix-blend-mode: overlay;
+  }
+
+  .sheen {
+    mix-blend-mode: soft-light;
+    background: repeating-linear-gradient(
+      121.68deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.35) 13.8px,
+      rgba(255, 255, 255, 0) 32px,
+      rgba(255, 255, 255, 0) 53.6px
+    );
   }
 
   .glass {
     position: absolute;
     height: 40px;
     border-radius: 12px 12px 0 0;
-    background: rgba(255, 255, 255, 0.55);
   }
 
   .glass-back {
-    top: 0;
-    inset-inline: 36px;
+    top: 36px;
+    left: 96px;
+    right: 96px;
     background: rgba(255, 255, 255, 0.35);
   }
 
   .glass-mid {
-    top: 10px;
-    inset-inline: 18px;
+    top: 46px;
+    left: 78px;
+    right: 78px;
+    background: rgba(255, 255, 255, 0.55);
   }
 
   .panel {
-    position: relative;
+    position: absolute;
+    top: 56px;
+    left: 60px;
+    right: 60px;
     height: 468px;
     overflow: hidden;
     border-radius: 12px;
     background: #fff;
-    box-shadow: 0 24px 48px -28px rgba(36, 55, 85, 0.45), 0 2px 6px rgba(36, 55, 85, 0.08);
+    box-shadow: 0 2px 6px rgba(36, 55, 85, 0.08), 0 24px 48px -28px rgba(36, 55, 85, 0.45);
   }
 
   .visual :global(.frame) {
@@ -505,60 +522,90 @@ const steps = [
     transform: none;
   }
 
-  @media (max-width: 1240px) {
+  @media (max-width: 1279px) {
     .showcase {
-      grid-template-columns: minmax(0, 1fr) 600px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
       gap: 40px;
     }
 
-    .tile {
-      padding: 28px 32px;
+    .panel {
+      left: 32px;
+      right: 32px;
+    }
+
+    .glass-back {
+      left: 68px;
+      right: 68px;
+    }
+
+    .glass-mid {
+      left: 50px;
+      right: 50px;
     }
   }
 
   @media (max-width: 1000px) {
     .showcase {
       display: flex;
-      flex-direction: column-reverse;
-      gap: 28px;
-    }
-
-    .tile {
-      min-height: 0;
-      padding: 28px;
-    }
-
-    .panel-wrap {
-      max-width: 600px;
-    }
-
-    .panel {
+      flex-direction: column;
       height: auto;
-      aspect-ratio: 600 / 468;
+      gap: 32px;
     }
 
     .copy {
-      gap: 28px;
-      padding: 0 4px;
+      gap: 32px;
+      padding: 0;
+    }
+
+    .tile {
+      height: auto;
+      aspect-ratio: 720 / 560;
+    }
+
+    .panel {
+      top: 10%;
+      bottom: 6.4%;
+      left: 8.3%;
+      right: 8.3%;
+      height: auto;
+    }
+
+    .glass-back {
+      top: 6.4%;
+      left: 13.3%;
+      right: 13.3%;
+    }
+
+    .glass-mid {
+      top: 8.2%;
+      left: 10.8%;
+      right: 10.8%;
     }
   }
 
   @media (max-width: 767px) {
     .network {
       gap: 40px;
-    }
-
-    .tile {
-      padding: 14px 14px 18px;
+      padding-block: var(--section-y);
     }
 
     .title {
-      font-size: 24px;
+      white-space: normal;
+      font-size: 17px;
+    }
+
+    .step.is-active .title {
+      font-size: 20px;
+      line-height: 26px;
     }
 
     .stat-value {
       font-size: 52px;
-      letter-spacing: -2px;
+      line-height: 60px;
+    }
+
+    .stat-label {
+      white-space: normal;
     }
   }
 </style>

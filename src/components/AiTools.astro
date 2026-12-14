@@ -4,9 +4,6 @@ import SectionHeading from './SectionHeading.astro';
 import StrengthMeter from './StrengthMeter.astro';
 import ThinkingBot from './ThinkingBot.astro';
 
-import bgMcp from '../assets/ai/bg-mcp.png';
-import bgApi from '../assets/ai/bg-api.png';
-import bgCli from '../assets/ai/bg-cli.png';
 import grain from '../assets/ai/grain.png';
 import sarah from '../assets/ai/sarah-chen.png';
 import iconPlug from '../assets/ai/icon-plug.svg?url';
@@ -24,13 +21,13 @@ import claudeCode from '../assets/ai/claude-code.svg?url';
 import openclaw from '../assets/ai/openclaw.svg?url';
 import arrowRight from '../assets/ai/arrow-right.svg?url';
 import check from '../assets/ai/check.svg?url';
-import dotBlue from '../assets/ai/dot-blue.svg?url';
+import dotBlue from '../assets/ai/dot-green.svg?url';
 import toolPlug from '../assets/ai/tool-plug.svg?url';
 
 const tabs = [
-  { id: 'mcp', label: 'MCP', icon: iconPlug, iconActive: iconPlugWhite, bg: bgMcp },
-  { id: 'api', label: 'API', icon: iconBraces, iconActive: iconBracesWhite, bg: bgApi },
-  { id: 'cli', label: 'CLI', icon: iconTerminal, iconActive: iconTerminalWhite, bg: bgCli },
+  { id: 'mcp', label: 'MCP', icon: iconPlug, iconActive: iconPlugWhite },
+  { id: 'api', label: 'API', icon: iconBraces, iconActive: iconBracesWhite },
+  { id: 'cli', label: 'CLI', icon: iconTerminal, iconActive: iconTerminalWhite },
 ];
 
 const worksWith = [
@@ -42,40 +39,26 @@ const worksWith = [
 ---
 
 <section class="ai container" aria-labelledby="ai-title">
-  <SectionHeading id="ai-title" leadWidth={520}>
-    <span class="muted">Works with your</span> AI tools
+  <SectionHeading id="ai-title" leadWidth={560}>
+    Works with<br /><span class="muted">your AI tools</span>
     <Fragment slot="lead">
-      Use Happenstance inside ChatGPT and Claude, or build it into anything with the API, MCP server or CLI.
+      Use Happenstance inside ChatGPT and Claude, or build it into<br class="br-lg" /> anything with the API, MCP server or CLI.
     </Fragment>
   </SectionHeading>
 
-  <div class="stage" data-tabs>
-    {
-      tabs.map((tab, i) => (
-        <Image
-          class:list={['stage-bg', { 'is-active': i === 0 }]}
-          data-bg={tab.id}
-          src={tab.bg}
-          alt=""
-          widths={[1232, 1376]}
-          sizes="(max-width: 1232px) 100vw, 1232px"
-          loading="lazy"
-        />
-      ))
-    }
-    <div class="grain" style={`background-image:url(${grain.src});opacity:.35`} />
+  <div class="stage" data-tabs style={`--grain:url(${grain.src})`}>
 
     <div class="tablist" role="tablist" aria-label="Ways to use Happenstance">
       {
         tabs.map((tab, i) => (
           <button
-            class:list={['tab', { 'is-active': i === 0 }]}
+            class:list={['tab', { 'is-active': i === 2 }]}
             id={`tab-${tab.id}`}
             type="button"
             role="tab"
-            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-selected={i === 2 ? 'true' : 'false'}
             aria-controls={`panel-${tab.id}`}
-            tabindex={i === 0 ? 0 : -1}
+            tabindex={i === 2 ? 0 : -1}
           >
             <span class="tab-inner">
               <img class="tab-icon" src={tab.icon} alt="" width="18" height="18" />
@@ -89,7 +72,7 @@ const worksWith = [
     </div>
 
     <!-- MCP -->
-    <div class="card is-active" id="panel-mcp" role="tabpanel" aria-labelledby="tab-mcp">
+    <div class="card" id="panel-mcp" role="tabpanel" aria-labelledby="tab-mcp" hidden>
       <div class="copy">
         <p class="kicker"><span class="chip-icon"><img src={chipPlug} alt="" width="14" height="14" /></span>MCP server</p>
         <h3 class="display">Ask ChatGPT and <br />Claude <span class="muted">who you know</span></h3>
@@ -173,10 +156,10 @@ const worksWith = [
     </div>
 
     <!-- CLI -->
-    <div class="card" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
+    <div class="card is-active" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli">
       <div class="copy">
         <p class="kicker"><span class="chip-icon"><img src={chipTerminal} alt="" width="14" height="14" /></span>Command line</p>
-        <h3 class="display">Search <span class="muted">your</span> network <span class="muted">right from the</span> terminal</h3>
+        <h3 class="display">Ask ChatGPT and <br />Claude <span class="muted">who you know</span></h3>
         <p class="body">
           Run Happenstance from your shell, or let Claude Code and other agents call it for you. Results land right in
           your workflow.
@@ -289,7 +272,7 @@ const worksWith = [
     const animate = !reducedMotion() && visuals.every((v) => v.dataset.motion === 'pending');
     const seqs = visuals.map((v) => createSequence(v));
 
-    let current = 0;
+    let current = 2;
     let started = false;
     let timer: Animation | null = null;
     const holds = new Set<string>(); // reasons auto-rotation is paused
@@ -445,8 +428,8 @@ const worksWith = [
   .ai {
     display: flex;
     flex-direction: column;
-    gap: 56px;
-    padding-block: var(--section-y);
+    gap: 64px;
+    padding-block: 128px;
   }
 
   .stage {
@@ -458,23 +441,9 @@ const worksWith = [
     min-height: 680px;
     padding: 56px 96px;
     overflow: hidden;
-    border-radius: var(--r-md);
-    background: #e7e1e3;
+    border-radius: 20px;
   }
 
-  .stage-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 800ms var(--ease);
-  }
-
-  .stage-bg.is-active {
-    opacity: 1;
-  }
 
   /* Tabs */
   .tablist {
@@ -516,6 +485,9 @@ const worksWith = [
 
   .tab.is-active {
     padding: 2px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: none;
+    filter: drop-shadow(0 2px 3px rgba(15, 23, 41, 0.06));
     font-weight: 600;
     color: #fff;
   }
@@ -524,8 +496,10 @@ const worksWith = [
     gap: 6px;
     height: 40px;
     padding: 0 18px;
-    background: var(--gradient-blue);
-    box-shadow: var(--shadow-blue-inset);
+    background:
+      radial-gradient(85% 100% at 66% 82%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%),
+      radial-gradient(100% 120% at 10% 17%, #22b355 0%, #16a34a 100%);
+    box-shadow: inset -3px -3px 4px 0 rgba(191, 229, 251, 0.4), inset 4px 4px 4px 0 rgba(14, 122, 53, 0.1);
   }
 
   .tab.is-active .tab-icon {
@@ -613,7 +587,7 @@ const worksWith = [
     width: 24px;
     height: 24px;
     border-radius: var(--r-xs);
-    background: var(--blue-400);
+    background: var(--green-500);
   }
 
   h3 {
@@ -701,54 +675,33 @@ const worksWith = [
     height: 408px;
     zoom: var(--fit, 1);
     overflow: hidden;
-    border-radius: var(--r-xl);
+    border-radius: 12px;
   }
 
-  .visual::after {
+  /* Paper grain over the sage panel (Figma: 25% overlay, 19.5px tile). */
+  .visual::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    mix-blend-mode: soft-light;
-    background: repeating-linear-gradient(
-      121.68deg,
-      rgba(255, 255, 255, 0) 0,
-      rgba(255, 255, 255, 0.35) 13.8px,
-      rgba(255, 255, 255, 0) 32px,
-      rgba(255, 255, 255, 0) 53.6px
-    );
+    opacity: 0.25;
+    mix-blend-mode: overlay;
+    background-image: var(--grain);
+    background-size: 19.53px 19.53px;
   }
 
   .visual-mcp {
-    background:
-      radial-gradient(297px 184px at 0 114px, #e2b9e7, transparent),
-      radial-gradient(216px 122px at 43px 0, #f0c4d8, transparent),
-      radial-gradient(270px 155px at 540px 171px, #fdbec5, transparent),
-      radial-gradient(351px 163px at 0 408px, #fecfd1, transparent),
-      radial-gradient(324px 143px at 297px 16px, #fff3ef, transparent),
-      linear-gradient(180deg, #fff0ee, #fee6e6);
+    background: linear-gradient(#f3f5f1, #eaeee8);
   }
 
   .visual-api {
-    background:
-      radial-gradient(243px 163px at 0 408px, #4f93e5, transparent),
-      radial-gradient(324px 224px at 0 388px, #8fd3ec, transparent),
-      radial-gradient(243px 163px at 0 143px, #b9e4ed, transparent),
-      radial-gradient(243px 143px at 540px 143px, #b0e1e5, transparent),
-      radial-gradient(324px 122px at 216px 0, #dceef3, transparent),
-      linear-gradient(180deg, #d6ecf0, #c6e7ee);
+    background: linear-gradient(#f3f5f1, #eaeee8);
   }
 
   .visual-cli {
     display: grid;
     place-items: center;
-    background:
-      radial-gradient(243px 143px at 0 335px, #a3d3d1, transparent),
-      radial-gradient(216px 122px at 0 73px, #bbe3cb, transparent),
-      radial-gradient(297px 122px at 81px 196px, #eef6f5, transparent),
-      radial-gradient(216px 143px at 540px 20px, #ecf7ee, transparent),
-      radial-gradient(324px 143px at 270px 0, #d3efdc, transparent),
-      linear-gradient(180deg, #d5f0de, #d0ece6 55%, #c3e3e2);
+    background: linear-gradient(#f3f5f1, #eaeee8);
   }
 
   /* MCP chat mock */
@@ -870,7 +823,7 @@ const worksWith = [
   .more-paths {
     font-size: 12px;
     font-weight: 500;
-    color: var(--blue-700);
+    color: var(--green-700);
   }
 
   /* Code windows */

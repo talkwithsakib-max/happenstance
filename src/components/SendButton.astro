@@ -14,6 +14,7 @@ const { label = 'Send', type = 'button' } = Astro.props;
 </button>
 
 <style>
+  /* Green send button (Figma "Button" 36 x 36 in the prompt). */
   .send {
     display: grid;
     place-items: center;
@@ -21,13 +22,13 @@ const { label = 'Send', type = 'button' } = Astro.props;
     width: 36px;
     height: 36px;
     border-radius: var(--r-md);
-    background: var(--gradient-blue);
-    box-shadow: var(--shadow-blue-inset);
+    background: var(--gradient-green-send);
+    box-shadow: var(--shadow-green-inset);
     transition: filter var(--dur) var(--ease), transform var(--dur) var(--ease);
   }
 
   .send:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
   }
 
   .send:active {

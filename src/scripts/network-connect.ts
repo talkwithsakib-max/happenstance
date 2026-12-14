@@ -7,9 +7,9 @@ import { createSequence } from './motion';
 
 const TRAVEL = 'cubic-bezier(0.45, 0, 0.55, 1)';
 const YOU_REST =
-  'inset -3px -3px 4px rgba(191, 229, 251, 0.4), inset 4px 4px 4px rgba(19, 26, 228, 0.1), 0 0 0 0 rgba(30, 130, 224, 0)';
+  'inset -3px -3px 4px rgba(191, 229, 251, 0.4), inset 4px 4px 4px rgba(14, 122, 53, 0.1), 0 0 0 0 rgba(34, 179, 85, 0)';
 const YOU_LIT =
-  'inset -3px -3px 4px rgba(191, 229, 251, 0.4), inset 4px 4px 4px rgba(19, 26, 228, 0.1), 0 0 0 6px rgba(30, 130, 224, 0.16)';
+  'inset -3px -3px 4px rgba(191, 229, 251, 0.4), inset 4px 4px 4px rgba(14, 122, 53, 0.1), 0 0 0 6px rgba(34, 179, 85, 0.16)';
 
 export function initConnect(root: HTMLElement) {
   const signals = [...root.querySelectorAll<SVGPathElement>('[data-signal]')];

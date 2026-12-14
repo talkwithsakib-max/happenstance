@@ -1,0 +1,306 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import grain from '../assets/hero/grain.png';
+// The Pro card's watercolor is the same painting the AI Tools CLI panel used.
+import proArt from '../assets/ai/bg-cli.png';
+import badgeSearch from '../assets/pricing/badge-search.svg?url';
+import badgeInfinity from '../assets/pricing/badge-infinity.svg?url';
+import checkMuted from '../assets/pricing/check-muted.svg?url';
+import checkGreen from '../assets/pricing/check-green.svg?url';
+
+// Figma "Pricing strip" (2058:20616).
+const free = ['Search your network in Chat, with usage limits', 'Connect every app you use', 'Unlimited friends and groups'];
+const pro = ['Unlimited searches in Chat', 'Export people to CSV', '$24 a month when billed yearly'];
+---
+
+<section class="pricing container" aria-labelledby="pricing-title">
+  <SectionHeading id="pricing-title" leadWidth={600}>
+    Free to start.<br /><span class="muted">Pro when you need more.</span>
+    <Fragment slot="lead">The free plan is free forever. Upgrade only if you need unlimited searches.</Fragment>
+  </SectionHeading>
+
+  <div class="plans">
+    <article class="plan plan-free" data-sr>
+      <div class="art">
+        <div class="wash" style={`--grain:url(${grain.src})`}></div>
+        <span class="fade"></span>
+        <img class="badge" src={badgeSearch} alt="" width="66" height="66" />
+      </div>
+      <div class="body">
+        <h3 class="name">Free</h3>
+        <p class="price"><span class="amount">$0</span><span class="period">forever</span></p>
+        <ul class="features">
+          {free.map((f) => <li><img src={checkMuted} alt="" width="20" height="20" />{f}</li>)}
+        </ul>
+      </div>
+    </article>
+
+    <article class="plan plan-pro" data-sr style="--reveal-i:1">
+      <div class="art">
+        <Image class="wash-img" src={proArt} alt="" widths={[560, 1120]} sizes="560px" loading="lazy" />
+        <span class="fade"></span>
+        <img class="badge" src={badgeInfinity} alt="" width="74" height="74" />
+      </div>
+      <div class="body">
+        <p class="name-row"><span class="name">Pro</span><span class="tag">Save 20% yearly</span></p>
+        <p class="price"><span class="amount">$30</span><span class="period">per month</span></p>
+        <ul class="features">
+          {pro.map((f) => <li><img src={checkGreen} alt="" width="20" height="20" />{f}</li>)}
+        </ul>
+        <button class="hs-btn hs-btn--primary upgrade" type="button">Upgrade to Pro</button>
+      </div>
+    </article>
+  </div>
+
+  <a class="compare" href="#pricing-title">Compare all plans →</a>
+</section>
+
+<style>
+  .pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 64px;
+    padding-block: 128px;
+  }
+
+  .pricing :global(.section-heading) {
+    gap: 12px;
+  }
+
+  .pricing :global(.section-heading .lead) {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.16px;
+  }
+
+  .plans {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 1024px;
+    max-width: 100%;
+  }
+
+  .plan {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--surface);
+    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+  }
+
+  .plan-free {
+    flex: 0 0 440px;
+    box-shadow: 0 12px 32px -8px rgba(15, 20, 38, 0.05), 0 1px 2px rgba(15, 20, 38, 0.04);
+  }
+
+  .plan-pro {
+    flex: 1 1 0;
+    min-width: 0;
+    box-shadow: 0 28px 56px -20px rgba(8, 89, 36, 0.28), 0 2px 6px rgba(8, 77, 31, 0.08);
+  }
+
+  .plan:hover {
+    transform: translateY(-4px);
+  }
+
+  .plan-pro:hover {
+    box-shadow: 0 36px 64px -20px rgba(8, 89, 36, 0.34), 0 2px 6px rgba(8, 77, 31, 0.08);
+  }
+
+  .art {
+    position: relative;
+    height: 172px;
+  }
+
+  .plan-pro .art {
+    height: 196px;
+  }
+
+  .wash,
+  .art :global(.wash-img),
+  .fade {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 148px;
+  }
+
+  .plan-pro .art :global(.wash-img),
+  .plan-pro .fade {
+    width: 100%;
+    height: 172px;
+  }
+
+  .wash {
+    background: linear-gradient(#f3f5f1, #eaeee8);
+  }
+
+  .wash::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.25;
+    mix-blend-mode: overlay;
+    background-image: var(--grain);
+    background-size: 50px 50px;
+  }
+
+  .art :global(.wash-img) {
+    object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+
+  .plan-pro:hover .art :global(.wash-img) {
+    transform: scale(1.04);
+  }
+
+  .fade {
+    background: linear-gradient(rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.75) 72%, #fff 90%);
+  }
+
+  .badge {
+    position: absolute;
+    top: 115px;
+    left: 35px;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .plan-pro .badge {
+    top: 139px;
+    left: 31px;
+  }
+
+  .plan:hover .badge {
+    transform: rotate(-12deg);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 24px 40px 40px;
+  }
+
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .name {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+  }
+
+  .tag {
+    padding: 4px 8px;
+    border-radius: var(--r-pill);
+    background: rgba(22, 163, 74, 0.1);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: -0.12px;
+    color: var(--green-600);
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .amount {
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 58px;
+    letter-spacing: -1.44px;
+  }
+
+  .plan-pro .amount {
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 68px;
+    letter-spacing: -1.68px;
+    background: linear-gradient(#29c15f, #0b6b30);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .period {
+    font-size: 16px;
+    line-height: 19px;
+    letter-spacing: -0.16px;
+    color: var(--text-accent);
+  }
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.16px;
+    white-space: nowrap;
+  }
+
+  .upgrade {
+    width: 100%;
+  }
+
+  .compare {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 19px;
+    letter-spacing: -0.16px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .compare:hover {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 1000px) {
+    .plans {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .plan-free {
+      flex: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pricing {
+      gap: 40px;
+      padding-block: var(--section-y);
+    }
+
+    .body {
+      padding: 20px 24px 28px;
+    }
+
+    .features li {
+      font-size: 15px;
+      white-space: normal;
+    }
+  }
+</style>

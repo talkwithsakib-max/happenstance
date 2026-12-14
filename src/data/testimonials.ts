@@ -1,5 +1,4 @@
 import type { ImageMetadata } from 'astro';
-import garry from '../assets/testimonials/garry-tan.png';
 import daniel from '../assets/testimonials/sample-daniel.png';
 import nora from '../assets/testimonials/sample-nora.png';
 import lucas from '../assets/testimonials/sample-lucas.png';
@@ -7,7 +6,8 @@ import owen from '../assets/testimonials/sample-owen.png';
 
 export interface Testimonial {
   name: string;
-  photo: ImageMetadata;
+  /** Missing until a real photo is supplied; the card then shows the Figma placeholder. */
+  photo?: ImageMetadata;
   /** Headline shown above the quote; the `accent` part renders in slate. */
   headline?: { lead: string; accent: string };
   quote?: string;
@@ -19,10 +19,12 @@ export interface Testimonial {
   sample?: boolean;
 }
 
-// Order matches the Figma stage from left to right. Garry Tan's quote is real; the rest are samples.
+// Order matches the Figma stage from left to right (2058:20178). Casey Goldstein's quote is the
+// featured one; the portraits around it are AI mock-ups the design marks "replace before
+// publishing", so their cards carry sample copy and the section labels them as samples.
 export const testimonials: Testimonial[] = [
   {
-    name: 'Daniel Reyes',
+    name: 'Adam Novak',
     photo: daniel,
     sample: true,
     headline: { lead: 'Warm intros,', accent: 'without the spreadsheet' },
@@ -30,7 +32,7 @@ export const testimonials: Testimonial[] = [
     role: 'Product Engineer',
   },
   {
-    name: 'Nora Whitfield',
+    name: 'Olivia Moore',
     photo: nora,
     sample: true,
     headline: { lead: 'The right person,', accent: 'in minutes' },
@@ -38,14 +40,13 @@ export const testimonials: Testimonial[] = [
     role: 'Seed Investor',
   },
   {
-    name: 'Garry Tan',
-    photo: garry,
-    headline: { lead: 'The best social network search,', accent: 'according to YC' },
-    quote: '“Happenstance is by far the best social network search I have ever seen.”',
-    role: 'President & CEO, Y Combinator',
+    name: 'Casey Goldstein',
+    headline: { lead: 'Step one of any job search,', accent: 'according to MCJ' },
+    quote: '“For anyone looking for a job, make a Happenstance account.”',
+    role: 'Investor, MCJ',
   },
   {
-    name: 'Lucas Bennett',
+    name: 'Marc Hamel',
     photo: lucas,
     sample: true,
     headline: { lead: 'My network,', accent: 'finally searchable' },
@@ -53,7 +54,7 @@ export const testimonials: Testimonial[] = [
     role: 'Startup Founder',
   },
   {
-    name: 'Owen Fletcher',
+    name: 'Yann Sarfati',
     photo: owen,
     sample: true,
     headline: { lead: 'The first search', accent: 'I run every morning' },
@@ -62,5 +63,5 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-/** Index of the testimonial that is centred on load (Garry Tan, as in Figma). */
+/** Index of the testimonial that is centred on load (Casey Goldstein, as in Figma). */
 export const initialTestimonial = 2;

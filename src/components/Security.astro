@@ -1,347 +1,419 @@
 ---
 import { Image } from 'astro:assets';
-import soc2 from '../assets/security/soc2.png';
-import dti from '../assets/security/dti.png';
-import arrow from '../assets/security/arrow.svg?url';
-import glowBlue from '../assets/security/glow-blue.svg?url';
-import glowGreen from '../assets/security/glow-green.svg?url';
-import verified from '../assets/security/verified.svg?url';
+import SectionHeading from './SectionHeading.astro';
+import check from '../assets/security/check.svg?url';
+import cross from '../assets/security/cross.svg?url';
+import constellation from '../assets/security/constellation.png';
+import soc2 from '../assets/security/soc2-badge.png';
+import dti from '../assets/security/dti-badge.png';
 
-const badges = [
-  {
-    href: 'https://www.aicpa.org/soc4so',
-    chip: 'Compliance',
-    tone: 'blue',
-    title: 'SOC 2 compliant',
-    caption: 'Independently audited controls',
-    seal: soc2,
-    sealAlt: 'AICPA SOC 2 seal',
-    glow: glowBlue,
-    lines: [84, 100, 72, 150, 118, 160, 104, 140],
-  },
-  {
-    href: 'https://dt-reg.org/registry/services/71',
-    chip: 'Registry',
-    tone: 'green',
-    title: 'DTI Trust Level 2',
-    caption: 'Listed in the DTI trust registry',
-    seal: dti,
-    sealAlt: 'Data Trust Registry Level 2 accredited seal',
-    glow: glowGreen,
-    checks: [132, 104, 120],
-  },
+// Figma "Private and secure" (2058:20060).
+const data = [
+  { label: 'Who messaged whom', status: 'Used', used: true },
+  { label: 'When', status: 'Used', used: true },
+  { label: 'Message content', status: 'Never collected', used: false },
+  { label: 'Attachments', status: 'Never collected', used: false },
+];
+const chips = ['You', 'Friends you accept', 'Groups you join'];
+const seals = [
+  { src: soc2, label: 'SOC 2 Type II', glow: '#22b355' },
+  { src: dti, label: 'DTI Trust Level 2', glow: '#22a05b' },
 ];
 ---
 
 <section class="security container" aria-labelledby="security-title">
-  <div class="copy">
-    <h2 id="security-title">Private and secure</h2>
-    <p>
-      You control what you share. Your public profile shows a constellation of named people you know by default, which
-      you can turn off anytime, and your data is never used to train AI models.
-    </p>
-    <a class="read" href="https://happenstance.ai/security" target="_blank" rel="noopener"
-      ><span>Read about security</span> →</a
-    >
+  <SectionHeading id="security-title" leadWidth={560}>
+    Your network,<br /><span class="muted">private and secure.</span>
+    <Fragment slot="lead">
+      Happenstance maps who you know, not what you say. Your network data is never sold or used to train AI models.
+    </Fragment>
+  </SectionHeading>
+
+  <div class="cards">
+    <article class="card" data-sr>
+      <div class="visual">
+        <ul class="data-list">
+          {
+            data.map((d) => (
+              <li class:list={['data-row', { off: !d.used }]}>
+                <img src={d.used ? check : cross} alt="" width="18" height="18" />
+                <span class="data-label">{d.label}</span>
+                <span class="data-status">{d.status}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="copy">
+        <h3>Who you know, never what you said</h3>
+        <p>
+          Email and DM content and attachments never reach Happenstance’s servers. It only uses who messaged whom, and
+          when.
+        </p>
+      </div>
+    </article>
+
+    <article class="card" data-sr style="--reveal-i:1">
+      <div class="visual visual-stack">
+        <div class="constellation">
+          <div class="toggle-row">
+            <span class="toggle-label">
+              <b>Network constellation</b>
+              <small>Turn off anytime</small>
+            </span>
+            <button class="toggle is-on" type="button" role="switch" aria-checked="true" aria-label="Network constellation">
+              <span></span>
+            </button>
+          </div>
+          <Image class="avatars" src={constellation} alt="" width={128} height={28} densities={[1, 2, 3]} />
+        </div>
+        <div class="searchable">
+          <p>Searchable by</p>
+          <ul class="chips">{chips.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      </div>
+      <div class="copy">
+        <h3>You decide who sees it</h3>
+        <p>
+          Your network is searchable only by you, friends you accept and groups you join. Your profile’s constellation
+          is on by default, and you can turn it off anytime.
+        </p>
+      </div>
+    </article>
+
+    <article class="card" data-sr style="--reveal-i:2">
+      <div class="visual visual-seals">
+        {
+          seals.map((s) => (
+            <figure class="seal">
+              <span class="seal-art" style={`--glow:${s.glow}`}>
+                <span class="glow" />
+                <span class="ring" />
+                <Image src={s.src} alt={s.label} width={90} height={90} densities={[1, 2, 3]} />
+              </span>
+              <figcaption>{s.label}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+      <div class="copy">
+        <h3>Independently reviewed</h3>
+        <p>A SOC 2 Type II audit with no exceptions noted, and DTI Trust Level 2 for handling sensitive personal data.</p>
+      </div>
+    </article>
   </div>
 
-  <div class="badges">
-    {
-      badges.map((b) => (
-        <a class="badge" href={b.href} target="_blank" rel="noopener">
-          <span class:list={['chip', b.tone]}>{b.chip}</span>
-          <span class="arrow">
-            <img src={arrow} alt="" width="14" height="14" />
-          </span>
-          <span class="title">{b.title}</span>
-          <span class="caption">{b.caption}</span>
-          <span class="art" aria-hidden="true">
-            <img class="glow" src={b.glow} alt="" />
-            <span class="sheet sheet-3" />
-            <span class="sheet sheet-2" />
-            <span class="sheet sheet-1">
-              {b.lines && (
-                <>
-                  <i class="line strong" style={`top:17px;width:${b.lines[0]}px`} />
-                  <i class="line" style={`top:35px;width:${b.lines[1]}px`} />
-                  <i class="line" style={`top:51px;width:${b.lines[2]}px`} />
-                  <i class="line" style={`top:91px;width:${b.lines[3]}px`} />
-                  <i class="line" style={`top:107px;width:${b.lines[4]}px`} />
-                  <i class="line" style={`top:135px;width:${b.lines[5]}px`} />
-                  <i class="line" style={`top:151px;width:${b.lines[6]}px`} />
-                  <i class="line" style={`top:179px;width:${b.lines[7]}px`} />
-                </>
-              )}
-              {b.checks && (
-                <>
-                  <i class="line strong" style="top:17px;width:80px" />
-                  <i class="line" style="top:35px;width:92px" />
-                  {b.checks.map((w, i) => (
-                    <>
-                      <img class="check" src={verified} alt="" style={`top:${90 + i * 28}px`} />
-                      <i class="line" style={`top:${95 + i * 28}px;left:43px;width:${w}px`} />
-                    </>
-                  ))}
-                </>
-              )}
-            </span>
-            <span class="seal">
-              <Image src={b.seal} alt={b.sealAlt} width={96} height={96} densities={[1, 2]} loading="lazy" />
-            </span>
-          </span>
-          <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
-      ))
-    }
-  </div>
+  <a class="more" href="#security-title">Read about security →</a>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.security .toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const on = !btn.classList.contains('is-on');
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+  });
+</script>
 
 <style>
   .security {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 64px;
-    padding-top: 96px;
-    padding-bottom: 24px;
+    padding-block: 128px;
   }
 
-  .copy {
+  .cards {
     display: flex;
-    flex: 1;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .card {
+    display: flex;
+    flex: 1 1 0;
     min-width: 0;
     flex-direction: column;
-    align-items: flex-start;
+    gap: 24px;
+    padding: 16px 16px 28px;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px -8px rgba(15, 20, 38, 0.05), 0 1px 2px rgba(15, 20, 38, 0.04);
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -12px rgba(15, 20, 38, 0.1), 0 1px 2px rgba(15, 20, 38, 0.04);
+  }
+
+  .visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 232px;
+    padding-inline: 24px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+  }
+
+  .visual-stack {
+    gap: 12px;
+  }
+
+  .visual-seals {
+    flex-direction: row;
     gap: 20px;
   }
 
-  h2 {
-    font-size: 48px;
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -1.44px;
+  .data-list,
+  .constellation {
+    width: 100%;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px -8px rgba(15, 20, 38, 0.05), 0 1px 2px rgba(15, 20, 38, 0.04);
   }
 
-  .copy p {
-    /* The first line measures 552.4px in browsers vs Figma's 552px column; allow it to fit. */
-    margin-right: -2px;
-    font-size: 17px;
+  .data-list {
+    padding: 6px 16px;
+  }
+
+  .data-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
     line-height: 1.5;
+  }
+
+  .data-row + .data-row {
+    border-top: 1px solid #e6e8ec;
+  }
+
+  .data-label {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.14px;
+  }
+
+  .off .data-label {
+    font-weight: 400;
+    color: var(--text-accent);
+    text-decoration: line-through;
+  }
+
+  .data-status {
+    font-size: 12px;
+    letter-spacing: -0.12px;
+    color: var(--text-body);
+    white-space: nowrap;
+  }
+
+  .constellation {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .toggle-label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.5;
+  }
+
+  .toggle-label b {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.14px;
+  }
+
+  .toggle-label small {
+    font-size: 12px;
+    letter-spacing: -0.12px;
     color: var(--text-body);
   }
 
-  .read {
-    font-size: 15px;
-    font-weight: 500;
-  }
-
-  .read span {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
-    transition: text-decoration-color var(--dur) var(--ease);
-  }
-
-  .read:hover span {
-    text-decoration-color: var(--blue-400);
-  }
-
-  .badges {
-    display: flex;
-    gap: 24px;
-  }
-
-  .badge {
+  .toggle {
     position: relative;
-    display: block;
-    flex-shrink: 0;
-    width: 296px;
-    height: 320px;
-    overflow: hidden;
-    border-radius: var(--r-md);
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: #d5d8de;
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .toggle span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .toggle.is-on {
+    background: var(--green-500);
+  }
+
+  .toggle.is-on span {
+    transform: translateX(16px);
+  }
+
+  .constellation :global(.avatars) {
+    width: 128px;
+    height: 28px;
+  }
+
+  .searchable {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: -0.12px;
+  }
+
+  .searchable p {
+    color: var(--text-accent);
+  }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+  }
+
+  .chips li {
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
     background: var(--surface);
-    box-shadow: var(--shadow-card);
-    transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
-  }
-
-  .badge:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 48px -24px rgba(36, 55, 85, 0.4), 0 2px 4px 0 rgba(36, 55, 85, 0.07);
-  }
-
-  .chip {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    padding: 4px 10px;
-    border-radius: var(--r-sm);
-    background: var(--bg-subtle);
-    font-size: 13px;
     font-weight: 500;
+    white-space: nowrap;
   }
 
-  .chip.blue {
-    color: var(--blue-ink);
+  .seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
   }
 
-  .chip.green {
-    color: #156b3a;
-  }
-
-  .arrow {
-    position: absolute;
-    top: 18px;
-    left: 244px;
+  .seal-art {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 16px;
-    transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
-  }
-
-  .badge:hover .arrow {
-    background: var(--bg-subtle);
-    transform: translate(1px, -1px);
-  }
-
-  .title {
-    position: absolute;
-    top: 60px;
-    left: 20px;
-    font-size: 22px;
-    font-weight: 500;
-    letter-spacing: -0.44px;
-  }
-
-  .caption {
-    position: absolute;
-    top: 92px;
-    left: 20px;
-    font-size: 13px;
-    color: var(--text-body);
-  }
-
-  .art {
-    position: absolute;
-    top: 136px;
-    left: 0;
-    width: 296px;
-    height: 200px;
+    width: 112px;
+    height: 112px;
   }
 
   .glow {
     position: absolute;
-    left: -68px;
-    top: 22px;
-    width: 256px;
-    height: 256px;
-    max-width: none;
+    inset: -4px;
+    border-radius: 50%;
+    background: var(--glow);
+    opacity: 0.3;
+    filter: blur(20px);
+    transition: opacity 0.4s var(--ease);
   }
 
-  .sheet {
+  .card:hover .glow {
+    opacity: 0.45;
+  }
+
+  .ring {
     position: absolute;
-    width: 248px;
-    height: 210px;
-    border-radius: var(--r-sm);
-    background: var(--bg-subtle);
-    box-shadow: 0 1px 3px rgba(36, 55, 85, 0.1);
-    transition: transform 400ms var(--ease);
+    inset: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 20, 38, 0.04), 0 12px 32px -8px rgba(15, 20, 38, 0.05);
   }
 
-  .sheet-3 {
-    left: 68px;
-    top: 16px;
+  .seal-art :global(img) {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    transition: transform 0.5s var(--ease);
   }
 
-  .sheet-2 {
-    left: 56px;
-    top: 28px;
-  }
-
-  .sheet-1 {
-    left: 44px;
-    top: 40px;
-    overflow: hidden;
-    background: var(--surface);
-    box-shadow: 0 8px 24px -8px rgba(36, 55, 85, 0.1);
-  }
-
-  .badge:hover .sheet-3 {
-    transform: translate(6px, -4px);
-  }
-
-  .badge:hover .sheet-2 {
-    transform: translate(3px, -2px);
-  }
-
-  .line {
-    position: absolute;
-    left: 15px;
-    height: 8px;
-    border-radius: 4px;
-    background: var(--divider);
-  }
-
-  .line.strong {
-    background: #cfd6e0;
-  }
-
-  .check {
-    position: absolute;
-    left: 15px;
-    width: 18px;
-    height: 18px;
-  }
-
-  .seal {
-    position: absolute;
-    left: 166px;
-    top: 14px;
-    width: 108px;
-    height: 108px;
-    padding: 5px;
-    border-radius: 54px;
-    background: var(--surface);
-    box-shadow: 0 16px 32px -14px rgba(36, 55, 85, 0.28), 0 2px 4px 0 rgba(36, 55, 85, 0.1);
-    transition: transform 400ms var(--ease);
-  }
-
-  .badge:hover .seal {
+  .card:hover .seal-art :global(img) {
     transform: rotate(-6deg) scale(1.03);
   }
 
-  .seal img {
-    width: 96px;
-    height: 96px;
+  .seal figcaption {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.12px;
+    color: var(--text-body);
   }
 
-  @media (max-width: 1100px) {
-    .security {
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .copy h3 {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+  }
+
+  .copy p {
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: -0.15px;
+    color: var(--text-body);
+  }
+
+  .more {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .more:hover {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 1000px) {
+    .cards {
       flex-direction: column;
-      align-items: flex-start;
-      gap: 40px;
     }
   }
 
   @media (max-width: 767px) {
-    h2 {
-      font-size: 34px;
-      letter-spacing: -1px;
+    .security {
+      gap: 40px;
+      padding-block: var(--section-y);
     }
 
-    .copy p {
-      font-size: 16px;
-    }
-
-    .badges {
-      width: 100%;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .badge {
-      width: 100%;
-      max-width: 296px;
+    .chips {
+      flex-wrap: wrap;
     }
   }
 </style>

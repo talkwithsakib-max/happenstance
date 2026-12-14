@@ -1,9 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import { testimonials, initialTestimonial } from '../data/testimonials';
-import linkShort from '../assets/testimonials/link-short.svg?url';
-import linkShortR from '../assets/testimonials/link-short-r.svg?url';
-import linkLong from '../assets/testimonials/link-long.svg?url';
+import linkShort from '../assets/testimonials/link-green-short.svg?url';
+import linkLong from '../assets/testimonials/link-green-long.svg?url';
+import person from '../assets/testimonials/person.svg?url';
+import prev from '../assets/testimonials/prev.svg?url';
+import next from '../assets/testimonials/next.svg?url';
 
 const count = testimonials.length;
 const slotFor = (i: number) => {
@@ -20,7 +22,7 @@ const slotFor = (i: number) => {
       <img class="link link-l2" src={linkShort} alt="" />
       <img class="link link-l1" src={linkLong} alt="" />
       <img class="link link-r1" src={linkLong} alt="" />
-      <img class="link link-r2" src={linkShortR} alt="" />
+      <img class="link link-r2" src={linkShort} alt="" />
 
       {
         testimonials.map((t, i) => (
@@ -33,8 +35,15 @@ const slotFor = (i: number) => {
             aria-hidden={slotFor(i) === 0 ? 'false' : 'true'}
           >
             <button class="card-hit" type="button" data-goto={i} tabindex="-1" aria-label={`Show ${t.name}`} />
-            <div class="photo">
-              <Image src={t.photo} alt={t.name} widths={[240, 400, 744]} sizes="372px" loading="lazy" />
+            <div class:list={['photo', { 'photo-empty': !t.photo }]}>
+              {t.photo ? (
+                <Image src={t.photo} alt={t.name} widths={[240, 400, 744]} sizes="372px" loading="lazy" />
+              ) : (
+                <span class="placeholder">
+                  <img src={person} alt="" width="48" height="48" />
+                  <span>Add {t.name}’s photo</span>
+                </span>
+              )}
             </div>
             <div class="copy">
               {t.headline && (
@@ -56,23 +65,16 @@ const slotFor = (i: number) => {
     </div>
   </div>
 
-  <div class="pager m-hide" role="tablist" aria-label="Choose a testimonial">
-    {
-      testimonials.map((t, i) => (
-        <button
-          class:list={['dot', { 'is-active': i === initialTestimonial }]}
-          type="button"
-          role="tab"
-          data-goto={i}
-          aria-selected={i === initialTestimonial ? 'true' : 'false'}
-          aria-label={t.name}
-        >
-          <span class="dot-fill" />
-        </button>
-      ))
-    }
+  <div class="pager m-hide">
+    <button class="nav nav-prev" type="button" data-step="-1" aria-label="Previous testimonial">
+      <img src={prev} alt="" width="16" height="16" />
+    </button>
+    <p class="count" aria-live="polite"><span data-count>1</span> of {count}</p>
+    <button class="nav nav-next" type="button" data-step="1" aria-label="Next testimonial">
+      <img src={next} alt="" width="16" height="16" />
+    </button>
   </div>
-  <p class="sample-note">Apart from Garry Tan’s, these testimonials are illustrative samples.</p>
+  <p class="sample-note">Apart from Casey Goldstein’s, these testimonials are illustrative samples.</p>
 
   <script is:inline>
     // Lets the carousel fade in and auto-advance only when motion is allowed.
@@ -91,7 +93,7 @@ const slotFor = (i: number) => {
 
   if (root && stage) {
     const cards = [...stage.querySelectorAll<HTMLElement>('[data-card]')];
-    const dots = [...root.querySelectorAll<HTMLButtonElement>('.dot')];
+    const counter = root.querySelector<HTMLElement>('[data-count]');
     const count = cards.length;
     const animate = !reducedMotion() && root.dataset.motion === 'pending';
     let active = Number(stage.dataset.active) || 0;
@@ -137,10 +139,8 @@ const slotFor = (i: number) => {
         else card.dataset.slot = String(to);
         card.setAttribute('aria-hidden', to === 0 ? 'false' : 'true');
       });
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('is-active', i === active);
-        dot.setAttribute('aria-selected', String(i === active));
-      });
+      // The featured card is "1"; the rest count on from it in reading order.
+      if (counter) counter.textContent = String(((active - Number(stage.dataset.active) + count) % count) + 1);
     };
 
     // The active pager pill fills up as a visible timer; when it is full the next card comes in.
@@ -148,12 +148,7 @@ const slotFor = (i: number) => {
       timer?.cancel();
       timer = null;
       if (!animate || !started) return;
-      const fill = dots[active].querySelector<HTMLElement>('.dot-fill')!;
-      timer = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-        duration: INTERVAL_MS,
-        easing: 'linear',
-        fill: 'forwards',
-      });
+      timer = root.animate([], { duration: INTERVAL_MS });
       timer.onfinish = () => go(active + 1);
       if (holds.size) timer.pause();
     };
@@ -175,6 +170,8 @@ const slotFor = (i: number) => {
     root.addEventListener('click', (event) => {
       const target = (event.target as HTMLElement).closest<HTMLElement>('[data-goto]');
       if (target) go(Number(target.dataset.goto));
+      const step = (event.target as HTMLElement).closest<HTMLElement>('[data-step]');
+      if (step) go(active + Number(step.dataset.step));
     });
 
     root.addEventListener('keydown', (event) => {
@@ -182,7 +179,6 @@ const slotFor = (i: number) => {
       else if (event.key === 'ArrowLeft') go(active - 1);
       else return;
       event.preventDefault();
-      dots[active].focus();
     });
 
     // Swipe on touch screens.
@@ -228,7 +224,7 @@ const slotFor = (i: number) => {
     flex-direction: column;
     align-items: center;
     gap: 40px;
-    padding-block: 52px;
+    padding-block: 128px;
     overflow: hidden;
   }
 
@@ -374,12 +370,10 @@ const slotFor = (i: number) => {
     bottom: 16px;
   }
 
-  .photo img {
+  .photo > :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* Portraits stay black and white in every state, as in Figma. */
-    filter: grayscale(1);
   }
 
   .copy {
@@ -409,7 +403,36 @@ const slotFor = (i: number) => {
     font-size: 34px;
     font-weight: 600;
     line-height: 1.12;
-    letter-spacing: -1.02px;
+    letter-spacing: -0.32px;
+    max-width: 290px;
+  }
+
+  .headline .muted {
+    display: block;
+  }
+
+  .photo-empty {
+    background: #eceef1;
+  }
+
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    letter-spacing: -0.12px;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .card:not([data-slot='0']) .placeholder span {
+    display: none;
   }
 
   .testimonial {
@@ -449,67 +472,58 @@ const slotFor = (i: number) => {
   }
 
   .sample-note {
-    margin-top: -28px;
+    margin-top: -26px;
+    margin-bottom: -15px;
     font-size: 12px;
     color: var(--text-caption);
     text-align: center;
   }
 
-  /* Pager: same indicator as the Network showcase (minus its pause button). */
   .pager {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 12px 14px;
-    border-radius: var(--r-sm);
-    background: var(--divider);
+    gap: 16px;
   }
 
-  .dot {
-    position: relative;
-    width: 5px;
-    height: 5px;
-    overflow: hidden;
-    border-radius: 2px;
-    background: #a1a6b0;
-    transition: width 300ms var(--ease), background-color var(--dur) var(--ease);
+  .nav {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease), filter var(--dur) var(--ease);
   }
 
-  .dot::after {
-    content: '';
-    position: absolute;
-    inset: -8px -3px;
+  .nav:active {
+    transform: scale(0.94);
   }
 
-  .dot:not(.is-active):hover {
+  .nav-prev {
+    border: 1px solid var(--divider);
+    background: var(--surface);
+  }
+
+  .nav-prev:hover {
+    background: var(--bg-subtle);
+  }
+
+  .nav-next {
     background: var(--text-primary);
   }
 
-  .dot.is-active {
-    width: 52px;
-    height: 4px;
-    background: #d5d8de;
+  .nav-next:hover {
+    filter: brightness(1.6);
   }
 
-  /* The dark fill doubles as the auto-advance timer (it grows from left to right). Without
-     motion it simply stays full. */
-  .dot-fill {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px;
-    background: var(--text-primary);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    pointer-events: none;
-  }
-
-  .dot.is-active .dot-fill {
-    transform: scaleX(1);
-  }
-
-  .testimonials[data-motion='ready'] .dot.is-active .dot-fill,
-  .testimonials[data-motion='playing'] .dot.is-active .dot-fill {
-    transform: scaleX(0);
+  .count {
+    min-width: 36px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    letter-spacing: -0.12px;
+    color: var(--text-accent);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Below desktop: show the centred card only, stacked, so text stays legible. */

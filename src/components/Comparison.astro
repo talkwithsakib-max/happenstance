@@ -1,0 +1,262 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import linkedin from '../assets/compare/linkedin.svg?url';
+import minus from '../assets/compare/minus.svg?url';
+import check from '../assets/compare/check.svg?url';
+import clover from '../assets/icons/clover.svg?url';
+
+// Figma "Why not LinkedIn" (2058:19815).
+const rows = [
+  {
+    label: 'Who it searches',
+    linkedin: 'Only people who accepted your connection request',
+    us: 'Everyone you’ve emailed, met or followed, on any app you connect',
+  },
+  { label: 'How it ranks', linkedin: 'By connection degree: 1st, 2nd, 3rd', us: 'By how often and how recently you talk' },
+  { label: 'People not on LinkedIn', linkedin: 'Can’t see them', us: 'Your college friend with no profile still shows up' },
+  { label: 'Who can use it', linkedin: 'US Premium subscribers only', us: 'Free forever. Pro is $30 a month' },
+];
+---
+
+<section class="linkedin container" aria-labelledby="linkedin-title">
+  <SectionHeading id="linkedin-title" leadWidth={440}>
+    Why not just<br /><span class="muted">search LinkedIn?</span>
+    <Fragment slot="lead">LinkedIn has AI search now too. The difference is who it can see, and who it can’t.</Fragment>
+  </SectionHeading>
+
+  <div class="body">
+    <div class="table" role="table" aria-label="LinkedIn search compared with Happenstance">
+      <div class="col labels" role="rowgroup">
+        <div class="head" role="presentation"></div>
+        {
+          rows.map((r, i) => (
+            <div class="cell label" role="rowheader" data-sr style={`--reveal-i:${i}`}>
+              {r.label}
+            </div>
+          ))
+        }
+        <div class="foot"></div>
+      </div>
+
+      <div class="col them" role="rowgroup">
+        <div class="head" role="columnheader">
+          <img src={linkedin} alt="" width="20" height="20" />LinkedIn search
+        </div>
+        {
+          rows.map((r, i) => (
+            <div class="cell value" role="cell" data-sr style={`--reveal-i:${i}`}>
+              <img src={minus} alt="" width="20" height="20" />
+              <span>{r.linkedin}</span>
+            </div>
+          ))
+        }
+        <div class="foot"></div>
+      </div>
+
+      <div class="col us" role="rowgroup" data-sr style="--reveal-i:1">
+        <div class="head" role="columnheader">
+          <img src={clover} alt="" width="20" height="20" />Happenstance
+        </div>
+        {
+          rows.map((r, i) => (
+            <div class="cell value" role="cell">
+              <img class="tick" src={check} alt="" width="20" height="20" style={`--tick-i:${i}`} />
+              <span>{r.us}</span>
+            </div>
+          ))
+        }
+        <div class="foot">
+          <button class="hs-btn hs-btn--primary" type="button">Search for free</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">Comparison based on Happenstance’s AI people search guide.</p>
+  </div>
+</section>
+
+<style>
+  .linkedin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 64px;
+    padding-block: 128px;
+  }
+
+  .linkedin :global(.section-heading .lead) {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.16px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .table {
+    display: flex;
+    width: 1024px;
+    max-width: 100%;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .labels {
+    flex: 0 0 216px;
+  }
+
+  .them,
+  .us {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .us {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 14px 40px -22px rgba(36, 56, 84, 0.3), 0 2px 4px 0 rgba(36, 56, 84, 0.07);
+    transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+
+  .us:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 48px -22px rgba(36, 56, 84, 0.36), 0 2px 4px 0 rgba(36, 56, 84, 0.07);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 88px;
+    padding-inline: 24px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+  }
+
+  .them .head {
+    color: var(--text-accent);
+  }
+
+  .labels .head {
+    padding: 0;
+  }
+
+  .cell {
+    display: flex;
+    gap: 12px;
+    height: 96px;
+    padding: 24px 24px 0;
+    border-top: 1px solid #e3e5ea;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.16px;
+  }
+
+  .label {
+    padding-left: 0;
+    font-weight: 500;
+  }
+
+  .them .value span {
+    color: var(--text-accent);
+  }
+
+  .us .cell {
+    border-top-color: #eef0f3;
+  }
+
+  .value img {
+    flex-shrink: 0;
+  }
+
+  .value span {
+    max-width: 324px;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    height: 88px;
+    padding-inline: 24px;
+    border-top: 1px solid #e3e5ea;
+  }
+
+  .labels .foot {
+    padding: 0;
+  }
+
+  .us .foot {
+    border-top-color: #eef0f3;
+  }
+
+  .note {
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: -0.12px;
+    color: var(--text-faint);
+    text-align: center;
+  }
+
+  /* The ticks draw in one after another once the Happenstance column has risen into view. */
+  :global(.js-reveal) .us .tick {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.5s var(--ease);
+    transition-delay: calc(0.45s + var(--tick-i) * 0.12s);
+  }
+
+  :global(.js-reveal) .us:global(.is-revealed) .tick {
+    clip-path: inset(0 0 0 0);
+  }
+
+  @media (max-width: 900px) {
+    .labels {
+      display: none;
+    }
+
+    .table {
+      gap: 12px;
+    }
+
+    .cell {
+      height: auto;
+      min-height: 96px;
+      padding-bottom: 20px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .linkedin {
+      gap: 40px;
+      padding-block: var(--section-y);
+    }
+
+    .table {
+      flex-direction: column;
+    }
+
+    .them,
+    .us {
+      flex: none;
+    }
+
+    .head {
+      height: 64px;
+      font-size: 18px;
+    }
+
+    .cell {
+      min-height: 0;
+      font-size: 15px;
+    }
+  }
+</style>

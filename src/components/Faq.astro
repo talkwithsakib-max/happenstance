@@ -4,11 +4,11 @@ import SectionHeading from './SectionHeading.astro';
 import SendButton from './SendButton.astro';
 import FaqAnswer from './FaqAnswer.astro';
 import ThinkingBot from './ThinkingBot.astro';
-import BotMark from './BotMark.astro';
+import clover from '../assets/icons/clover.svg?url';
 import { faqGroups, allQuestions, initialQuestion } from '../data/faq';
 
 import you from '../assets/faq/you.png';
-import arrow from '../assets/faq/arrow-blue.svg?url';
+import arrow from '../assets/faq/arrow-green.svg?url';
 
 const total = String(allQuestions.length).padStart(2, '0');
 // The tab that opens first is the one holding the opening question.
@@ -18,7 +18,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <section class="faq container" aria-labelledby="faq-title">
   <SectionHeading id="faq-title" leadWidth={540}>
-    <span class="muted">Questions?</span> Just ask.
+    Questions?<br /><span class="muted">Just ask.</span>
     <Fragment slot="lead">
       Everything people ask before their first search, answered the way Happenstance answers everything: in plain
       English.
@@ -88,7 +88,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <div class="card" aria-live="polite">
       <div class="card-head">
-        <span class="mark"><BotMark size={18} /></span>
+        <span class="mark"><img src={clover} alt="" width="14" height="14" /></span>
         <p class="card-title display">Ask Happenstance</p>
         <p class="card-count"><span data-count>{pad(initialQuestion)}</span> / {total}</p>
       </div>
@@ -103,7 +103,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 <Image src={you} alt="" width={32} height={32} densities={[1, 2]} class="you-photo m-hide" />
               </div>
               <div class="answer">
-                <span class="mark m-hide"><BotMark size={18} /></span>
+                <span class="mark m-hide"><img src={clover} alt="" width="14" height="14" /></span>
                 <ThinkingBot class="thinking-slot" />
                 <FaqAnswer answer={q.answer!} />
               </div>
@@ -331,8 +331,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .faq {
     display: flex;
     flex-direction: column;
-    gap: 56px;
-    padding-block: var(--section-y);
+    gap: 64px;
+    padding-block: 128px;
   }
 
   /* Stacked: the chat card on top, the topic tabs below it, then that topic's questions. */
@@ -392,12 +392,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .tab.is-active .tab-inner {
     height: 40px;
-    background: var(--gradient-blue);
-    box-shadow: var(--shadow-blue-inset);
+    background:
+      radial-gradient(85% 100% at 66% 82%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%),
+      radial-gradient(100% 120% at 10% 17%, #22b355 0%, #16a34a 100%);
+    box-shadow: inset -3px -3px 4px 0 rgba(191, 229, 251, 0.4), inset 4px 4px 4px 0 rgba(14, 122, 53, 0.1);
   }
 
   .tab:focus-visible {
-    outline: 2px solid var(--blue-600);
+    outline: 2px solid var(--green-600);
     outline-offset: 2px;
   }
 
@@ -481,11 +483,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .item.is-active .q {
     background: var(--surface);
-    box-shadow: var(--shadow-tab), 0 8px 18px -10px rgba(36, 55, 85, 0.3);
+    box-shadow: 0 8px 18px 0 rgba(36, 55, 85, 0.3), 0 2px 6px 0 rgba(15, 23, 41, 0.06);
   }
 
   .item.is-active .num {
-    color: var(--blue-600);
+    color: var(--green-700);
   }
 
   .item.is-active .label {
@@ -654,7 +656,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-left: 1px;
     vertical-align: -3px;
     border-radius: 1px;
-    background: var(--blue-900);
+    background: var(--green-600);
   }
 
   .card.is-typing .ask-placeholder {

@@ -46,6 +46,20 @@
     radial-gradient(140% 130% at 8% 12%, #1e82e0 0%, #1d5de5 50%, #1c38ea 100%);
   --shadow-blue-inset: inset -3px -3px 4px 0 rgba(191, 229, 251, 0.4), inset 4px 4px 4px 0 rgba(19, 26, 228, 0.1);
 
+  /* Green brand buttons (HS / Button in Figma) */
+  --btn-green: linear-gradient(180deg, #22b355, #16a34a);
+  --btn-green-hover: linear-gradient(180deg, #27be5c, #18ad4f);
+  --btn-green-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 4px 0 rgba(8, 77, 31, 0.2),
+    0 10px 20px -8px rgba(8, 77, 31, 0.35);
+  --btn-white: linear-gradient(180deg, #ffffff, #f4f4f6);
+  --btn-white-hover: linear-gradient(180deg, #ffffff, #ececef);
+  --btn-white-shadow: inset 0 1px 0 #fff, 0 2px 4px 0 rgba(15, 23, 41, 0.06), 0 10px 20px -8px rgba(15, 23, 41, 0.18);
+  --green-500: #22b355;
+  --gradient-green-send:
+    radial-gradient(60% 60% at 66% 82%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(130% 130% at 10% 17%, #22b355 0%, #16a34a 100%);
+  --shadow-green-inset: inset -3px -3px 4px 0 rgba(8, 77, 31, 0.4), inset 4px 4px 4px 0 rgba(8, 77, 31, 0.1);
+
   /* Status */
   --green-600: #16a34a;
   --green-700: #15803d;
@@ -243,5 +257,91 @@ a {
 
   [data-motion='pending'] [data-type] {
     display: inline;
+  }
+}
+
+/* ---- HS / Button (Figma 1742:25594) ---- */
+.hs-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: -0.14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    filter var(--dur) var(--ease);
+}
+
+.hs-btn:active {
+  transform: translateY(1px);
+}
+
+.hs-btn--primary {
+  background: var(--btn-green);
+  color: #fff;
+  box-shadow: var(--btn-green-shadow);
+}
+
+.hs-btn--primary:hover {
+  background: var(--btn-green-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 6px 0 rgba(8, 77, 31, 0.22),
+    0 14px 24px -8px rgba(8, 77, 31, 0.4);
+}
+
+.hs-btn--secondary {
+  background: var(--btn-white);
+  color: var(--text-primary);
+  box-shadow: var(--btn-white-shadow);
+}
+
+.hs-btn--secondary:hover {
+  background: var(--btn-white-hover);
+}
+
+/* Small (40px) primary, used in the header. */
+.hs-btn--sm {
+  height: 40px;
+  padding: 10px 18px;
+  font-weight: 500;
+  line-height: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  filter: drop-shadow(0 2px 2px rgba(8, 77, 31, 0.2)) drop-shadow(0 10px 10px rgba(8, 77, 31, 0.35));
+}
+
+.hs-btn--sm:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* ---- Scroll reveal (src/scripts/reveal.ts) ----
+   Only hides once the script has marked the page, so no-JS visitors see everything. */
+.js-reveal [data-sr] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  transition-delay: calc(var(--reveal-i, 0) * 80ms);
+}
+
+.js-reveal [data-sr].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-sr] {
+    opacity: 1;
+    transform: none;
   }
 }
